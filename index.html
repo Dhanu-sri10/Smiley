@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smiley Drawing</title>
+    <style>
+        body {
+            background-color: #e8f5e9;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        canvas {
+            background-color: white;
+            border: 2px solid black;
+            border-radius: 5px;
+        }
+
+        h1 {
+            color: darkgreen;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Smiley Drawing using HTML5 Canvas</h1>
+<h3>DHANUSRI B</h3>
+
+<canvas id="smiley" width="320" height="320"></canvas>
+
+<script>
+    let canvas = document.getElementById("smiley");
+    let ctx = canvas.getContext("2d");
+
+    // Face
+    ctx.beginPath();
+    ctx.arc(160, 160, 120, 0, 2 * Math.PI);
+    ctx.fillStyle = "gold";
+    ctx.fill();
+    ctx.stroke();
+
+    // Left eye
+    ctx.beginPath();
+    ctx.arc(115, 120, 12, 0, 2 * Math.PI);
+    ctx.fillStyle = "black";
+    ctx.fill();
+
+    // Right eye
+    ctx.beginPath();
+    ctx.arc(205, 120, 12, 0, 2 * Math.PI);
+    ctx.fill();
+
+    // Nose
+    ctx.beginPath();
+    ctx.arc(160, 160, 8, 0, 2 * Math.PI);
+    ctx.fillStyle = "orange";
+    ctx.fill();
+
+    // Smile
+    ctx.beginPath();
+    ctx.arc(160, 190, 65, 0, Math.PI);
+    ctx.lineWidth = 5;
+    ctx.stroke();
+</script>
+
+</body>
+</html>
