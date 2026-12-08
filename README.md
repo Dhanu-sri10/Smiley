@@ -40,7 +40,7 @@ Execute and test the application in Localhost.
 
 ## OUTPUT
 
-![Drawing Application](drawing.png)
+![Drawing Application](output.png)
 
 ## LIVE WEBSITE
 
