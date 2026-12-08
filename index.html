@@ -1,65 +1,287 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Smiley Drawing</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sketch Pad</title>
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #e8f5e9;
-            font-family: Arial;
+            background: #ede9fe;
+            font-family: Arial, sans-serif;
             text-align: center;
+            margin: 0;
+        }
+
+        header {
+            background: #5b21b6;
+            color: white;
+            padding: 15px;
+        }
+
+        header h1 {
+            margin: 10px;
+        }
+
+        .workspace {
+            background: white;
+            width: 90%;
+            max-width: 1000px;
+            margin: 25px auto;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0002;
+        }
+
+        .toolbar {
+            background: #f5f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #ddd6fe;
+            color: #4c1d95;
+            border: none;
+            padding: 12px 18px;
+            margin: 5px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #c4b5fd;
+        }
+
+        button.active {
+            background: #6d28d9;
+            color: white;
+        }
+
+        .options {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
         canvas {
-            background-color: white;
-            border: 2px solid black;
+            background: white;
+            border: 2px solid #c4b5fd;
             border-radius: 5px;
+            max-width: 100%;
+            cursor: crosshair;
+            touch-action: none;
         }
 
-        h1 {
-            color: darkgreen;
+        .clear {
+            background: #dc2626;
+            color: white;
+        }
+
+        a {
+            color: #5b21b6;
+        }
+
+        footer {
+            padding: 15px;
+            color: #5b21b6;
         }
     </style>
 </head>
+
 <body>
 
-<h1>Smiley Drawing using HTML5 Canvas</h1>
-<h3>DHANUSRI B</h3>
+<header>
+    <h1>Sketch Pad</h1>
+    <p>HTML5 Canvas Drawing Application</p>
+</header>
 
-<canvas id="smiley" width="320" height="320"></canvas>
+<div class="workspace">
+
+    <div class="toolbar">
+
+        <button class="active" onclick="selectTool('pen', this)">
+            Pen
+        </button>
+
+        <button onclick="selectTool('line', this)">
+            Line
+        </button>
+
+        <button onclick="selectTool('circle', this)">
+            Circle
+        </button>
+
+        <button onclick="selectTool('rectangle', this)">
+            Rectangle
+        </button>
+
+        <button onclick="selectTool('eraser', this)">
+            Eraser
+        </button>
+
+        <div class="options">
+
+            <label>Colour:</label>
+            <input type="color" id="color" value="#000000">
+
+            <label>Line Width:</label>
+            <input type="range" id="width"
+                   min="1" max="30" value="4"
+                   oninput="widthValue.textContent = this.value">
+
+            <span id="widthValue">4</span>
+
+            <button class="clear" onclick="clearCanvas()">
+                Clear Canvas
+            </button>
+
+        </div>
+    </div>
+
+    <canvas id="canvas" width="900" height="450"></canvas>
+
+    <p>Select a tool and drag on the canvas to draw.</p>
+
+    <a href="smiley.html">View Smiley Drawing</a>
+
+</div>
+
+<footer>
+    DHANUSRI B
+</footer>
 
 <script>
-    let canvas = document.getElementById("smiley");
-    let ctx = canvas.getContext("2d");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
 
-    // Face
-    ctx.beginPath();
-    ctx.arc(160, 160, 120, 0, 2 * Math.PI);
-    ctx.fillStyle = "gold";
-    ctx.fill();
-    ctx.stroke();
+    let tool = "pen";
+    let drawing = false;
+    let startX, startY;
+    let snapshot;
 
-    // Left eye
-    ctx.beginPath();
-    ctx.arc(115, 120, 12, 0, 2 * Math.PI);
-    ctx.fillStyle = "black";
-    ctx.fill();
+    function selectTool(selectedTool, button) {
+        tool = selectedTool;
 
-    // Right eye
-    ctx.beginPath();
-    ctx.arc(205, 120, 12, 0, 2 * Math.PI);
-    ctx.fill();
+        document.querySelectorAll(".toolbar button")
+            .forEach(btn => btn.classList.remove("active"));
 
-    // Nose
-    ctx.beginPath();
-    ctx.arc(160, 160, 8, 0, 2 * Math.PI);
-    ctx.fillStyle = "orange";
-    ctx.fill();
+        button.classList.add("active");
+    }
 
-    // Smile
-    ctx.beginPath();
-    ctx.arc(160, 190, 65, 0, Math.PI);
-    ctx.lineWidth = 5;
-    ctx.stroke();
+    function getPosition(event) {
+        const rect = canvas.getBoundingClientRect();
+
+        return {
+            x: (event.clientX - rect.left) *
+                canvas.width / rect.width,
+
+            y: (event.clientY - rect.top) *
+                canvas.height / rect.height
+        };
+    }
+
+    canvas.addEventListener("pointerdown", function(event) {
+        drawing = true;
+
+        const pos = getPosition(event);
+
+        startX = pos.x;
+        startY = pos.y;
+
+        snapshot = ctx.getImageData(
+            0, 0, canvas.width, canvas.height
+        );
+
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+
+        canvas.setPointerCapture(event.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", function(event) {
+        if (!drawing) return;
+
+        const pos = getPosition(event);
+
+        ctx.strokeStyle =
+            document.getElementById("color").value;
+
+        ctx.lineWidth =
+            document.getElementById("width").value;
+
+        ctx.lineCap = "round";
+
+        if (tool === "pen" || tool === "eraser") {
+
+            ctx.globalCompositeOperation =
+                tool === "eraser"
+                ? "destination-out"
+                : "source-over";
+
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+
+        } else {
+
+            ctx.globalCompositeOperation = "source-over";
+            ctx.putImageData(snapshot, 0, 0);
+            ctx.beginPath();
+
+            if (tool === "line") {
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(pos.x, pos.y);
+            }
+
+            else if (tool === "rectangle") {
+                ctx.rect(
+                    startX,
+                    startY,
+                    pos.x - startX,
+                    pos.y - startY
+                );
+            }
+
+            else if (tool === "circle") {
+                let radius = Math.hypot(
+                    pos.x - startX,
+                    pos.y - startY
+                );
+
+                ctx.arc(
+                    startX, startY,
+                    radius, 0, 2 * Math.PI
+                );
+            }
+
+            ctx.stroke();
+        }
+    });
+
+    function stopDrawing() {
+        drawing = false;
+        ctx.beginPath();
+        ctx.globalCompositeOperation = "source-over";
+    }
+
+    canvas.addEventListener("pointerup", stopDrawing);
+    canvas.addEventListener("pointercancel", stopDrawing);
+
+    function clearCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
 </script>
 
 </body>
